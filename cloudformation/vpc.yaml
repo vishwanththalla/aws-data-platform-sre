@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: AWS Data Platform SRE learning template
+
+Parameters:
+  VpcCidr:
+    Type: String
+    Default: 10.1.0.0/16
+
+  ProjectName:
+    Type: String
+    Default: sre-cloudformation-lab
+
+Resources:
+  MainVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-vpc'
+        - Key: ManagedBy
+          Value: CloudFormation
+
+Outputs:
+  VpcId:
+    Description: VPC identifier
+    Value: !Ref MainVPC
