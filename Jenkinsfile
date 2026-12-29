@@ -18,6 +18,8 @@ pipeline {
                 sh 'uname -a'
                 sh 'git --version'
                 sh 'java -version'
+                sh 'python3 --version'
+                sh 'terraform version'
             }
         }
 
@@ -28,14 +30,40 @@ pipeline {
                 sh 'test -f terraform/main.tf'
             }
         }
+
+        stage('Python CI') {
+            steps {
+                sh '''
+                    python3 -m venv .venv-ci
+                    . .venv-ci/bin/activate
+
+                    python -m pip install -r requirements.txt
+                    python -m compileall python/
+                    python -m pytest tests/ -v
+                '''
+            }
+        }
+
+        stage('Terraform CI') {
+            steps {
+                dir('terraform') {
+                    sh '''
+                        terraform fmt -check -recursive
+                        terraform init -backend=false -input=false
+                        terraform validate
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully'
+            echo 'All CI checks passed successfully'
         }
+
         failure {
-            echo 'Pipeline failed. Check console logs.'
+            echo 'CI failed. Investigate console logs.'
         }
     }
 }
